@@ -25,6 +25,7 @@ The first version intentionally keeps everything in root Terraform files so stud
 
 More detail: [docs/architecture.md](/E:/Rafael/Proyectos/Terraform/azure-training-lab/docs/architecture.md)
 Historical context: [docs/architecture-context.md](/E:/Rafael/Proyectos/Terraform/azure-training-lab/docs/architecture-context.md)
+Daily Git flow: [docs/pr-workflow.md](/E:/Rafael/Proyectos/Terraform/azure-training-lab/docs/pr-workflow.md)
 
 ## Requirements
 - Azure subscription
