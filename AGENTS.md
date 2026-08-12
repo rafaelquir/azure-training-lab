@@ -52,6 +52,7 @@ Before major architecture changes, read:
 - Limited RBAC to prepare future exercises
 - Useful non-secret outputs
 - GitHub Actions workflow for Terraform validation
+- TFLint configuration for Terraform linting
 
 ## Excluded From V1
 - Remote Terraform backend

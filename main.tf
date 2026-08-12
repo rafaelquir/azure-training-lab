@@ -8,9 +8,9 @@ resource "random_string" "suffix" {
 }
 
 locals {
-  normalized_prefix       = regexreplace(lower(trimspace(var.prefix)), "[^0-9a-z-]", "-")
-  normalized_environment  = regexreplace(lower(trimspace(var.environment)), "[^0-9a-z-]", "-")
-  normalized_student_name = regexreplace(lower(trimspace(var.student_name)), "[^0-9a-z-]", "-")
+  normalized_prefix       = replace(lower(trimspace(var.prefix)), "/[^0-9a-z-]/", "-")
+  normalized_environment  = replace(lower(trimspace(var.environment)), "/[^0-9a-z-]/", "-")
+  normalized_student_name = replace(lower(trimspace(var.student_name)), "/[^0-9a-z-]/", "-")
 
   name_prefix = join("-", compact([
     local.normalized_prefix,
@@ -26,15 +26,17 @@ locals {
   nic_name            = "nic-${local.name_prefix}"
   vm_name             = "vm-${local.name_prefix}"
   plan_name           = "plan-${local.name_prefix}"
-  key_vault_name      = substr(lower(regexreplace("kv${var.prefix}${var.environment}${var.student_name}${random_string.suffix.result}", "[^0-9a-z]", "")), 0, 24)
-  storage_name        = substr(lower(regexreplace("st${var.prefix}${var.environment}${var.student_name}${random_string.suffix.result}", "[^0-9a-z]", "")), 0, 24)
-  function_app_name   = coalesce(var.function_app_name, substr(lower(regexreplace("func${var.prefix}${var.environment}${var.student_name}${random_string.suffix.result}", "[^0-9a-z-]", "")), 0, 60))
+  key_vault_name      = substr(lower(replace("kv${var.prefix}${var.environment}${var.student_name}${random_string.suffix.result}", "/[^0-9a-z]/", "")), 0, 24)
+  storage_name        = substr(lower(replace("st${var.prefix}${var.environment}${var.student_name}${random_string.suffix.result}", "/[^0-9a-z]/", "")), 0, 24)
+  function_app_name   = coalesce(var.function_app_name, substr(lower(replace("func${var.prefix}${var.environment}${var.student_name}${random_string.suffix.result}", "/[^0-9a-z-]/", "")), 0, 60))
 
   common_tags = merge(
     {
       environment = var.environment
       owner       = var.student_name
       managed_by  = "terraform"
+      purpose     = "training"
+      project     = "azure-training-lab"
       workload    = "training-lab"
     },
     var.tags
@@ -164,15 +166,15 @@ resource "azurerm_linux_virtual_machine" "dev" {
 }
 
 resource "azurerm_storage_account" "lab" {
-  name                     = local.storage_name
-  resource_group_name      = azurerm_resource_group.lab.name
-  location                 = azurerm_resource_group.lab.location
-  account_tier             = "Standard"
-  account_replication_type = "LRS"
+  name                            = local.storage_name
+  resource_group_name             = azurerm_resource_group.lab.name
+  location                        = azurerm_resource_group.lab.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
   public_network_access_enabled   = true
   allow_nested_items_to_be_public = false
-  min_tls_version          = "TLS1_2"
-  tags                     = local.common_tags
+  min_tls_version                 = "TLS1_2"
+  tags                            = local.common_tags
 }
 
 resource "azurerm_storage_container" "lab" {
@@ -189,7 +191,7 @@ resource "azurerm_key_vault" "lab" {
   sku_name                   = "standard"
   soft_delete_retention_days = 7
   purge_protection_enabled   = false
-  enable_rbac_authorization  = true
+  rbac_authorization_enabled = true
   tags                       = local.common_tags
 }
 
@@ -203,14 +205,17 @@ resource "azurerm_service_plan" "functions" {
 }
 
 resource "azurerm_linux_function_app" "lab" {
-  name                       = local.function_app_name
-  location                   = azurerm_resource_group.lab.location
-  resource_group_name        = azurerm_resource_group.lab.name
-  service_plan_id            = azurerm_service_plan.functions.id
-  storage_account_name       = azurerm_storage_account.lab.name
-  storage_account_access_key = azurerm_storage_account.lab.primary_access_key
-  https_only                 = true
-  tags                       = local.common_tags
+  name                                           = local.function_app_name
+  location                                       = azurerm_resource_group.lab.location
+  resource_group_name                            = azurerm_resource_group.lab.name
+  service_plan_id                                = azurerm_service_plan.functions.id
+  storage_account_name                           = azurerm_storage_account.lab.name
+  storage_account_access_key                     = azurerm_storage_account.lab.primary_access_key
+  ftp_publish_basic_authentication_enabled       = false
+  https_only                                     = true
+  public_network_access_enabled                  = true
+  webdeploy_publish_basic_authentication_enabled = false
+  tags                                           = local.common_tags
 
   identity {
     type = "SystemAssigned"
@@ -229,6 +234,13 @@ resource "azurerm_linux_function_app" "lab" {
     "FUNCTIONS_EXTENSION_VERSION" = "~4"
     "FUNCTIONS_WORKER_RUNTIME"    = "python"
     "WEBSITE_RUN_FROM_PACKAGE"    = "1"
+  }
+
+  lifecycle {
+    ignore_changes = [
+      app_settings["AzureWebJobsStorage"],
+      app_settings["FUNCTIONS_EXTENSION_VERSION"],
+    ]
   }
 }
 
