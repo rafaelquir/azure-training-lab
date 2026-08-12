@@ -104,6 +104,8 @@ The workflow checks:
 - `terraform fmt -check -recursive`
 - `terraform init -backend=false -input=false`
 - `terraform validate -no-color`
+- `tflint --init`
+- `tflint --recursive`
 
 This means the first push to `main` can be validated automatically, and future changes can move to a Pull Request flow with the same Terraform checks.
 

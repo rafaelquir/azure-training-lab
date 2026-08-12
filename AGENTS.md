@@ -52,6 +52,7 @@ Before major architecture changes, read:
 - Limited RBAC to prepare future exercises
 - Useful non-secret outputs
 - GitHub Actions workflow for Terraform validation
+- TFLint configuration for Terraform linting
 
 ## Excluded From V1
 - Remote Terraform backend
@@ -75,6 +76,7 @@ Before major architecture changes, read:
 - Use variables for region, naming, tags, and optional components.
 - Keep the Azure VM disabled by default unless a concrete class scenario needs it.
 - Use reproducible random suffixes for globally unique Azure names when necessary.
+- Do not add `prevent_destroy = true` to core lab resources by default, because fast teardown is part of the educational design.
 - Do not introduce modules yet unless the user explicitly asks for a later evolution.
 
 ## Git Strategy
