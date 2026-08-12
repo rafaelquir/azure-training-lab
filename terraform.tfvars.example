@@ -1,0 +1,24 @@
+location                 = "westeurope"
+prefix                   = "atl"
+environment              = "lab"
+student_name             = "rafael"
+resource_group_name      = null
+
+address_space            = ["10.20.0.0/16"]
+subnet_address_prefixes  = ["10.20.1.0/24"]
+
+vm_enabled               = false
+vm_size                  = "Standard_B1s"
+vm_admin_username        = "azureuser"
+vm_admin_ssh_public_key  = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDreplace-with-your-public-key"
+vm_public_access_enabled = false
+allowed_management_cidrs = ["203.0.113.10/32"]
+
+function_app_name        = null
+storage_container_name   = "labdata"
+
+tags = {
+  course   = "azure-training"
+  purpose  = "education"
+  owner    = "rafael"
+}
